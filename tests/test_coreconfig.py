@@ -33,6 +33,7 @@ class CoreConfigTest(unittest.TestCase):
         )
         self.environment.pop("LDAP_BIND_PASSWORD", None)
         self.environment.pop("LDAP_UPDATE_INTERVAL", None)
+        self.environment.pop("TAK_CORS_ALLOW_ORIGIN", None)
         for name in list(self.environment):
             if name.startswith("TAK_HTTPS_"):
                 self.environment.pop(name)
@@ -267,6 +268,22 @@ class CoreConfigTest(unittest.TestCase):
         disabled = coreconfig.read_xml(self.destination)
         self.assertIsNone(coreconfig.one(disabled, "auth/ldap"))
         self.assertIsNone(coreconfig.require(disabled, "auth").get("default"))
+
+    def test_cors_origin_can_be_enabled_and_disabled(self) -> None:
+        https = "network/connector[@_name='https']"
+        self.prepare()
+        self.environment["TAK_CORS_ALLOW_ORIGIN"] = "https://bl.test"
+        self.render_template()
+        self.prepare()
+        enabled = coreconfig.require(coreconfig.read_xml(self.destination), https)
+        self.assertEqual(enabled.get("allowOrigins"), "https://bl.test")
+        self.assertEqual(enabled.get("allowCredentials"), "true")
+        self.environment.pop("TAK_CORS_ALLOW_ORIGIN")
+        self.render_template()
+        self.prepare()
+        disabled = coreconfig.require(coreconfig.read_xml(self.destination), https)
+        self.assertIsNone(disabled.get("allowOrigins"))
+        self.assertIsNone(disabled.get("allowCredentials"))
 
     def test_additional_cot_listener_does_not_change_https_identity(self) -> None:
         config = coreconfig.read_xml(self.template)
