@@ -24,3 +24,16 @@ services:
       args:
         TAK_VERSION: "5.8"
         TAK_RELEASE: "84"
+
+  v590:
+    image: ${HUB_DOCKER_REPO:-docker.io/}pvarki/tak-server-dist:5.9-RELEASE-24
+    build:
+      platforms:
+        - linux/amd64
+        - linux/arm64
+      context: .
+      dockerfile: Dockerfile_build
+      target: takgov_files
+      args:
+        TAK_VERSION: "5.9"
+        TAK_RELEASE: "24"
