@@ -2,9 +2,9 @@
 # We can't do COPY --from=pvarki/tak-server-dist:$TAK_RELEASE  #
 # So work around like this                                             #
 ########################################################################
-ARG TEMURIN_VERSION="17"
+ARG TEMURIN_VERSION="25"
 ARG JAVA_RUNTIME_IMAGE="eclipse-temurin:${TEMURIN_VERSION}-jre-noble"
-ARG TAK_RELEASE="5.8-RELEASE-84"
+ARG TAK_RELEASE="5.9-RELEASE-24"
 ARG KW_PRODUCT_INIT_IMAGE="ghcr.io/pvarki/kraftwerk-helper-tool:1.4.1-261027"
 FROM ${KW_PRODUCT_INIT_IMAGE} AS product-init
 FROM pvarki/tak-server-dist:$TAK_RELEASE AS tak-files
