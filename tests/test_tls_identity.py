@@ -87,6 +87,8 @@ class IdentityTest(unittest.TestCase):
                 env=self.environment,
             ).decode()
             self.assertIn("Certificate chain length: 2", listed)
+            if name == "takserver":
+                self.assertIn("4096-bit RSA key", listed)
         tls_identity.run(
             [
                 "openssl",

@@ -28,6 +28,7 @@ class StandaloneTest(unittest.TestCase):
             CA_PASS=self.password,
             ADMIN_CERT_PASS=self.password,
             TAK_SERVER_ADDRESS="tak.test",
+            TAK_DIST_RELEASE="test-release",
             CA_NAME="local-test-ca",
             COUNTRY="FI",
             STATE="test",
@@ -134,12 +135,13 @@ class StandaloneTest(unittest.TestCase):
 
     def test_old_initialized_volume_gets_separate_https_store(self) -> None:
         self.initialize()
+        (self.root / "data/firstrun.done").write_text("20261027T1200\n")
         cot = (self.files / "takserver.key").read_bytes()
         trust = (self.files / "fed-truststore.jks").read_bytes()
         for suffix in ("key", "pem", "jks"):
             (self.files / f"takserver-https.{suffix}").unlink()
         self.initialize()
-        self.upgrade.assert_called_once()
+        self.assertEqual(self.upgrade.call_count, 2)
         self.assertTrue((self.files / "takserver-https.jks").is_file())
         self.assertEqual((self.files / "takserver.key").read_bytes(), cot)
         self.assertEqual((self.files / "fed-truststore.jks").read_bytes(), trust)

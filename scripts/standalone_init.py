@@ -6,7 +6,6 @@ import re
 import shutil
 import subprocess
 import tempfile
-from datetime import UTC, datetime
 from pathlib import Path
 
 import tls_identity
@@ -129,7 +128,7 @@ def prepare_certificates(root: Path, scripts: Path) -> None:
         key_password = os.environ.get("TAK_HTTPS_KEY_PASSWORD", "")
     else:
         tls_identity.create_local_identity(
-            files, "takserver-https", hostname, password, ca_password, "EC"
+            files, "takserver-https", hostname, password, ca_password, "RSA"
         )
         key, certificate = files / "takserver-https.key", files / "takserver-https.pem"
         key_password = password
@@ -206,16 +205,17 @@ def upgrade_database(root: Path) -> None:
 
 
 def initialize(root: Path, scripts: Path) -> None:
-    """Reconcile certificates on each initialization; run database setup only once."""
+    """Reconcile certificates on each initialization; upgrade the schema once per distribution release."""
     data = root / "data"
     data.mkdir(parents=True, exist_ok=True)
     with (data / ".standalone-init.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         prepare_certificates(root, scripts)
         marker = data / "firstrun.done"
-        if not marker.exists():
+        release = os.environ["TAK_DIST_RELEASE"]
+        if not marker.exists() or marker.read_text().strip() != release:
             upgrade_database(root)
-            marker.write_text(datetime.now(UTC).strftime("%Y%m%dT%H%M") + "\n")
+            marker.write_text(release + "\n")
 
 
 if __name__ == "__main__":

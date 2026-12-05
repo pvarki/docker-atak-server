@@ -118,7 +118,7 @@ def create_local_identity(
     with tempfile.TemporaryDirectory(prefix=f".{name}-", dir=folder) as temporary:
         work = Path(temporary)
         options = (
-            ["-algorithm", "RSA", "-pkeyopt", "rsa_keygen_bits:2048"]
+            ["-algorithm", "RSA", "-pkeyopt", "rsa_keygen_bits:4096"]
             if keytype == "RSA"
             else ["-algorithm", "EC", "-pkeyopt", "ec_paramgen_curve:P-256"]
         )

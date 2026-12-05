@@ -2,12 +2,17 @@
 Run TAK Java server in container
 ================================
 
-The runtime uses ``eclipse-temurin:17-jre-noble`` with Python/lxml and the
+The runtime uses ``eclipse-temurin:25-jre-noble`` with Python/lxml and the
 certificate, database and shell tools required by initialization. The distribution
 is unpacked in a separate build stage so its ZIP archive is not retained in the
 runtime image. Editors and JDK development tools are not installed.
 Override the ``JAVA_RUNTIME_IMAGE`` build argument to test another compatible
-Ubuntu Noble Java 17 runtime; the image must provide ``java`` and ``keytool``.
+Ubuntu Noble Java 25 runtime; the image must provide ``java`` and ``keytool``.
+
+The HTTPS connector and coreVersion 2 CoT inputs accept TLS 1.3 and TLS 1.2.
+The launcher prefers X25519MLKEM768 for TLS 1.3 and offers classical X25519
+and NIST curves for existing clients. Certificate authentication is unchanged.
+Use Java 25.0.5 or later in the Java 25 series for hybrid JSSE support.
 
 tldr::
 
