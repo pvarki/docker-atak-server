@@ -128,7 +128,7 @@ def prepare_certificates(root: Path, scripts: Path) -> None:
         key_password = os.environ.get("TAK_HTTPS_KEY_PASSWORD", "")
     else:
         tls_identity.create_local_identity(
-            files, "takserver-https", hostname, password, ca_password, "EC"
+            files, "takserver-https", hostname, password, ca_password, "RSA"
         )
         key, certificate = files / "takserver-https.key", files / "takserver-https.pem"
         key_password = password
