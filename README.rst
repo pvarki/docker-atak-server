@@ -9,6 +9,11 @@ runtime image. Editors and JDK development tools are not installed.
 Override the ``JAVA_RUNTIME_IMAGE`` build argument to test another compatible
 Ubuntu Noble Java 25 runtime; the image must provide ``java`` and ``keytool``.
 
+The HTTPS connector and coreVersion 2 CoT inputs accept TLS 1.3 and TLS 1.2.
+The launcher prefers X25519MLKEM768 for TLS 1.3 and offers classical X25519
+and NIST curves for existing clients. Certificate authentication is unchanged.
+Use Java 25.0.5 or later in the Java 25 series for hybrid JSSE support.
+
 tldr::
 
     cp takserver.env.example takserver.env

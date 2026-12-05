@@ -19,6 +19,8 @@ cd ${TR}
 
 # This will set bunch of variables
 . ./setenv.sh
+# Override the distribution's TLS 1.2 client pin and configure JSSE and Netty/BoringSSL.
+export JDK_JAVA_OPTIONS="${JDK_JAVA_OPTIONS} -Djdk.tls.client.protocols=TLSv1.3,TLSv1.2 -Djdk.tls.namedGroups=X25519MLKEM768,x25519,secp256r1,secp384r1,secp521r1"
 
 # Start the right process
 if [ $1 = "messaging" ]; then
