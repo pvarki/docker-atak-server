@@ -15,7 +15,10 @@
         <connector port="8443" _name="https" enableWebtak="{{getenv "WEBTAK_ENABLE" "false"}}" enableNonAdminUI="false"
             keystore="JKS"
             keystoreFile="{{getenv "TAK_HTTPS_KEYSTORE_FILENAME" "/opt/tak/data/certs/files/takserver-https.jks"}}"
-            keystorePass="{{.Env.TAKSERVER_CERT_PASS}}" />
+            keystorePass="{{.Env.TAKSERVER_CERT_PASS}}"
+            {{- if getenv "TAK_CORS_ALLOW_ORIGIN" ""}}
+            allowOrigins="{{getenv "TAK_CORS_ALLOW_ORIGIN"}}" allowCredentials="true"
+            {{- end}} />
     </network>
 {{if getenv "LDAP_BIND_PASSWORD" ""}}
     <auth default="ldap" x509groups="true" x509addAnonymous="false">
