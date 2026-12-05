@@ -171,7 +171,7 @@ def main() -> None:
             )
         )
         # Reuse a product identity and an initialized database; no RMAPI or DB mocks run.
-        Path("/opt/tak/data/firstrun.done").touch()
+        Path("/opt/tak/data/firstrun.done").write_text(os.environ["TAK_DIST_RELEASE"])
         subprocess.run(
             ["bash", "/opt/scripts/firstrun_rm.sh"], env=environment, check=True
         )

@@ -51,5 +51,7 @@ COPY templates /opt/templates
 COPY update /opt/tak/webcontent/update
 
 FROM install AS run
+ARG TAK_RELEASE
+ENV TAK_DIST_RELEASE=${TAK_RELEASE}
 COPY --from=product-init /kw_product_init /kw_product_init
 ENTRYPOINT ["/usr/bin/tini", "--", "/entrypoint.sh"]

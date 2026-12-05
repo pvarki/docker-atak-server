@@ -78,17 +78,17 @@ KEYSTORE_PASS="${KEYSTORE_PASS}" /usr/bin/python3 /opt/scripts/init-fed-truststo
   "${TR}/data/certs/files/fed-truststore.jks" "${TAK_SERVER_CERT_FILENAME}" "${RM_CERT_CHAIN_FILENAME}"
 mv "${cert_work}/truststore.jks" "${TR}/data/certs/files/takserver-truststore.jks"
 
-if [[ -f "${TR}/data/firstrun.done" ]]; then
-  echo "First run already done, not importing database"
+marker="${TR}/data/firstrun.done"
+if [[ -f "$marker" && "$(<"$marker")" == "${TAK_DIST_RELEASE:?}" ]]; then
   exit 0
 fi
-
-echo "Wait for postgres"
 WAITFORIT_TIMEOUT=60 /usr/bin/wait-for-it.sh "${POSTGRES_ADDRESS}:5432" -- true
-echo "Init db"
-PGPASSWORD="${POSTGRES_PASSWORD}" psql -v ON_ERROR_STOP=1 -h "${POSTGRES_ADDRESS}" \
-  -U "${POSTGRES_USER}" "${POSTGRES_DB}" --single-transaction --file /opt/scripts/takdb_base.sql
+if [[ ! -f "$marker" ]]; then
+  PGPASSWORD="${POSTGRES_PASSWORD}" psql -v ON_ERROR_STOP=1 -h "${POSTGRES_ADDRESS}" \
+    -U "${POSTGRES_USER}" "${POSTGRES_DB}" --single-transaction --file /opt/scripts/takdb_base.sql
+  touch "$marker"
+fi
 java -jar "${TR}/db-utils/SchemaManager.jar" \
   -url "jdbc:postgresql://${POSTGRES_ADDRESS}:5432/${POSTGRES_DB}" \
   -user "${POSTGRES_USER}" -password "${POSTGRES_PASSWORD}" upgrade
-date -u +"%Y%m%dT%H%M" >"${TR}/data/firstrun.done"
+printf '%s\n' "${TAK_DIST_RELEASE:?}" >"$marker"
