@@ -103,6 +103,8 @@ jobs:
         run: docker compose down -v
 
   build_and_publish:
+    # Fork PRs get no secrets or packages:write, so publishing can't work there
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: arc-runner-set
     needs: [checks, compose_validations]
     permissions:
