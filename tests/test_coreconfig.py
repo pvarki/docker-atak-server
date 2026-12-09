@@ -34,7 +34,7 @@ class CoreConfigTest(unittest.TestCase):
         self.environment.pop("LDAP_BIND_PASSWORD", None)
         self.environment.pop("LDAP_UPDATE_INTERVAL", None)
         for name in list(self.environment):
-            if name.startswith("TAK_HTTPS_"):
+            if name.startswith(("TAK_HTTPS_", "TAK_FEDHUB_")):
                 self.environment.pop(name)
         self.render_template()
         self.schema = Path("/opt/tak/CoreConfig.xsd")
@@ -284,6 +284,59 @@ class CoreConfigTest(unittest.TestCase):
             listener = coreconfig.require(config, f"network/input[@_name='{name}']")
             self.assertEqual(listener.get("port"), port)
             self.assertEqual(listener.get("protocol"), "tls")
+
+    def test_hub_connection_only_from_first_start(self) -> None:
+        fingerprint = ":".join(["AB"] * 32)
+        self.assertEqual(
+            coreconfig.select(
+                coreconfig.read_xml(self.template), "federation/federateCA"
+            ),
+            [],
+        )
+        self.environment["TAK_FEDHUB_ADDRESS"] = "fedhub.mother.test"
+        self.environment["TAK_FEDHUB_CA_FINGERPRINT"] = fingerprint
+        self.render_template()
+        self.prepare()
+        config = coreconfig.read_xml(self.destination)
+        outgoing = coreconfig.select(config, "federation/federation-outgoing")
+        self.assertEqual(
+            [
+                (
+                    o.get("displayName"),
+                    o.get("address"),
+                    o.get("port"),
+                    o.get("protocolVersion"),
+                )
+                for o in outgoing
+            ],
+            [("fedhub", "fedhub.mother.test", "9102", "2")],
+        )
+        self.assertEqual(outgoing[0].get("reconnectInterval"), "30")
+        ca = coreconfig.select(config, "federation/federateCA")
+        self.assertEqual([c.get("fingerprint") for c in ca], [fingerprint])
+        self.assertEqual([g.text for g in ca[0]], ["default", "default"])
+        # Saved federation settings win: later variable changes or removal do not touch them.
+        self.environment["TAK_FEDHUB_ADDRESS"] = "fedhub.other.test"
+        self.environment["TAK_FEDHUB_RECONNECT_INTERVAL"] = "5"
+        self.render_template()
+        self.prepare()
+        for name in (
+            "TAK_FEDHUB_ADDRESS",
+            "TAK_FEDHUB_CA_FINGERPRINT",
+            "TAK_FEDHUB_RECONNECT_INTERVAL",
+        ):
+            self.environment.pop(name)
+        self.render_template()
+        self.prepare()
+        kept = coreconfig.read_xml(self.destination)
+        self.assertEqual(
+            [
+                o.get("address")
+                for o in coreconfig.select(kept, "federation/federation-outgoing")
+            ],
+            ["fedhub.mother.test"],
+        )
+        self.assertEqual(len(coreconfig.select(kept, "federation/federateCA")), 1)
 
 
 if __name__ == "__main__":

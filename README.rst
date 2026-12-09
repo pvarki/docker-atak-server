@@ -214,6 +214,34 @@ federation trust. Later product/CA rotation or truststore-password changes requi
 explicit federation truststore maintenance; restarting initialization does not
 replace this store. Other local TLS stores continue to be refreshed as before.
 
+Federation Hub connection at first start
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+A new TAK Server can join a TAK Federation Hub at its first start. Give these
+variables to the initialization and TAK services:
+
+* ``TAK_FEDHUB_ADDRESS``: host name of the hub broker. Empty (the default) means
+  no hub connection.
+* ``TAK_FEDHUB_CA_PEM_B64``: the hub CA certificate, PEM, base64-encoded.
+* ``TAK_FEDHUB_CA_FINGERPRINT``: the SHA-256 fingerprint of that certificate in
+  upper-case hex pairs with colons, as ``openssl x509 -noout -fingerprint -sha256``
+  prints it.
+* ``TAK_FEDHUB_RECONNECT_INTERVAL``: seconds between connection attempts.
+  Default 30.
+
+The federation truststore initialization imports the hub CA only if its SHA-256
+equals ``TAK_FEDHUB_CA_FINGERPRINT``. Otherwise initialization fails. The
+configuration template adds the outgoing connection ``fedhub`` to port 9102
+(protocol 2, TLS, unlimited retries) and gives the hub CA the ``default`` group
+inbound and outbound. These are the entries that TAK saves after the same REST
+calls (``federatecertificates``, ``federatecagroups``, ``outgoingconnections``).
+The hub policy decides what flows. The connection succeeds after the hub trusts
+this server's CA and its active policy contains it; TAK retries until then.
+
+Like the federation truststore, this applies only at the first start. Saved
+federation settings are kept, so later changes to the variables have no effect.
+Use the TAK admin API to join, change or leave a hub on an existing server.
+
 Python development checks
 ^^^^^^^^^^^^^^^^^^^^^^^^^
 
