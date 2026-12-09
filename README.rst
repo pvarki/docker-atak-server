@@ -167,7 +167,10 @@ On configuration-service startup, Python renders the template and merges only
 explicitly deployment-owned settings into the saved XML:
 
 * The ``stdssl`` and ``stdssl-noarchive`` listeners, including their ports and
-  archiving setting, and the ``https`` connector's deployment settings.
+  archiving setting, and the ``https`` connector's deployment settings. Setting
+  ``TAK_CORS_ALLOW_ORIGIN`` (one origin, e.g. ``https://bl.example.com``) lets
+  that browser app call the API and WebSocket with the user's client
+  certificate; unset, cross-origin requests stay blocked.
 * Database connection parameters, local TLS identity/trust paths and passwords,
   and OCSP configuration.
 * Deployment authentication defaults, the user-authentication file location,

@@ -36,6 +36,8 @@ MANAGED = {
         "keystore",
         "keystoreFile",
         "keystorePass",
+        "allowOrigins",
+        "allowCredentials",
     ),
     "repository/connection": ("url", "username", "password"),
     "security/tls": (
