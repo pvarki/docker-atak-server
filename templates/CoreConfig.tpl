@@ -87,9 +87,18 @@
             <v1Tls tlsVersion="TLSv1.3"/>
             <federation-token-authentication enabled="true" tls="true" port="9002"/>
         </federation-server>
+{{- if getenv "TAK_FEDHUB_ADDRESS" "" }}
+        <federation-outgoing displayName="fedhub" address="{{ getenv "TAK_FEDHUB_ADDRESS" }}" port="9102" enabled="true" protocolVersion="2" reconnectInterval="{{ getenv "TAK_FEDHUB_RECONNECT_INTERVAL" "30" }}" maxRetries="0" unlimitedRetries="true" connectionToken="" useToken="false" tokenType="" tls="true"/>
+{{- end }}
         <fileFilter>
             <fileExtension>pref</fileExtension>
         </fileFilter>
+{{- if getenv "TAK_FEDHUB_ADDRESS" "" }}
+        <federateCA fingerprint="{{ getenv "TAK_FEDHUB_CA_FINGERPRINT" }}">
+            <inboundGroup>default</inboundGroup>
+            <outboundGroup>default</outboundGroup>
+        </federateCA>
+{{- end }}
     </federation>
 
     <logging
